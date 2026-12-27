@@ -5,6 +5,7 @@
 #include "I18n.h"
 #include "ProtectedFs.h"
 #include "WinFs.h"
+#include "UserAppLaunch.h"
 #include <windows.h>
 #include <bcrypt.h>
 #include <wincrypt.h>
@@ -646,14 +647,14 @@ int runApplyUpdate(const std::vector<std::wstring>& args) {
         startTailRemoteService();
         if (relaunchPanel) {
             auto hostExe = fs::join(targetDir, L"TailRemote.exe");
-            if (fs::exists(hostExe))
-                ShellExecuteW(nullptr, L"open", hostExe.c_str(), L"--panel", targetDir.c_str(), SW_SHOWNORMAL);
+            if (fs::exists(hostExe) && !launchUserApp(hostExe, targetDir, L"--panel")) {
+                OutputDebugStringW(L"TailRemote: portable update panel relaunch unavailable.\n");
+            }
         }
     } else {
         auto hostExe = fs::join(targetDir, L"TailRemote.exe");
-        if (fs::exists(hostExe)) {
-            ShellExecuteW(nullptr, L"open", hostExe.c_str(), relaunchPanel ? nullptr : L"--tray",
-                          targetDir.c_str(), SW_SHOWNORMAL);
+        if (fs::exists(hostExe) && !launchUserApp(hostExe, targetDir, relaunchPanel ? nullptr : L"--tray")) {
+            OutputDebugStringW(L"TailRemote: portable update app relaunch unavailable.\n");
         }
     }
 
