@@ -647,13 +647,14 @@ int runApplyUpdate(const std::vector<std::wstring>& args) {
         startTailRemoteService();
         if (relaunchPanel) {
             auto hostExe = fs::join(targetDir, L"TailRemote.exe");
-            if (fs::exists(hostExe))
-                launchUserApp(hostExe, targetDir, L"--panel");
+            if (fs::exists(hostExe) && !launchUserApp(hostExe, targetDir, L"--panel")) {
+                OutputDebugStringW(L"TailRemote: portable update panel relaunch unavailable.\n");
+            }
         }
     } else {
         auto hostExe = fs::join(targetDir, L"TailRemote.exe");
-        if (fs::exists(hostExe)) {
-            launchUserApp(hostExe, targetDir, relaunchPanel ? nullptr : L"--tray");
+        if (fs::exists(hostExe) && !launchUserApp(hostExe, targetDir, relaunchPanel ? nullptr : L"--tray")) {
+            OutputDebugStringW(L"TailRemote: portable update app relaunch unavailable.\n");
         }
     }
 
